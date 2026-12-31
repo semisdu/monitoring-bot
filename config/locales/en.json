@@ -78,7 +78,8 @@
     "update_bot": "🔄 Update bot",
     "update_confirm_text": "🔄 *Update Monitoring Bot*\n\nSteps:\n1. `git pull` from `main`\n2. Rebuild Docker image\n3. Restart container\n\nStart update now?",
     "update_confirm_btn": "🚀 Yes, update now",
-    "update_started_text": "⏳ *Starting update...*\nRunning `git pull` and rebuilding container. Bot will restart in 15–30 seconds."
+    "update_started_text": "⏳ *Starting update...*\nRunning `git pull` and rebuilding container. Bot will restart in 15–30 seconds.",
+    "update_no_changes": "✅ *Already up to date*\nNo new updates found."
   },
   "sites": {
     "title": "🌐 Website Check",
