@@ -1,0 +1,57 @@
+# Справочник названий серверов, VM, бэкапов и сайтов
+# Можно указывать как словарь {ru, uk, en}, так и обычную строку (тогда бот переведёт сам)
+
+serv203:
+  ru: "Collabora Online (документы для Nextcloud)"
+  uk: "Collabora Online (документи для Nextcloud)"
+  en: "Collabora Online (Nextcloud Docs)"
+
+vm301-courses:
+  ru: "Электронная регистрация на курсы"
+  uk: "Електронна реєстрація на курси"
+  en: "Electronic Course Registration"
+
+vm300-competitions:
+  ru: "Профессиональные конкурсы"
+  uk: "Професійні конкурси"
+  en: "Professional Competitions"
+
+vm102-nginx:
+  ru: "NGINX прокси"
+  uk: "NGINX проксі"
+  en: "NGINX Proxy"
+
+vm101-nextcloud:
+  ru: "Nextcloud VM"
+  uk: "Nextcloud VM"
+  en: "Nextcloud VM"
+
+pve-host:
+  ru: "PVE Гипервизор"
+  uk: "PVE Гіпервізор"
+  en: "PVE Hypervisor"
+
+pbs-backup:
+  ru: "Сервер резервного копирования"
+  uk: "Сервер резервного копіювання"
+  en: "Backup Server"
+
+pbs-daily-backup:
+  ru: "Ежедневные бэкапы VM"
+  uk: "Щоденні бекапи VM"
+  en: "Daily VM Backups"
+
+"https://portal.edu-post-diploma.kharkov.ua":
+  ru: "Портал"
+  uk: "Портал"
+  en: "Portal"
+
+"https://edu-post-diploma.kharkov.ua":
+  ru: "Главный сайт Академии"
+  uk: "Головний сайт Академії"
+  en: "Main Academy Website"
+
+"https://edu-post-diploma.kharkov.ua":
+  ru: "Дистанционное образование"
+  uk: "Дистанційна освіта"
+  en: "Distance Learning"

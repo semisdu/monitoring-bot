@@ -1,0 +1,75 @@
+# Шаблоны поиска ошибок в логах контейнеров и системных файлах
+critical_patterns:
+  - '5\d\d'
+  - 'HTTP/1\.1" 50'
+  - 'HTTP/1\.1" 40[34]'
+  - 'CRITICAL'
+  - 'ERROR'
+  - 'Exception'
+  - 'Traceback'
+  - '\[emerg\]'
+  - '\[alert\]'
+  - '\[crit\]'
+  - 'OperationalError'
+  - 'InterfaceError'
+  - 'Connection refused'
+
+container_patterns:
+  django_app:
+    name: "Django App"
+    patterns:
+      - ["OperationalError", "Ошибка БД: {0}"]
+      - ["DatabaseError", "Ошибка БД: {0}"]
+      - ["Internal Server Error", "500 ошибка: {0}"]
+      - ["does not exist", "Таблица не существует: {0}"]
+      - ["CRITICAL", "Критическая ошибка: {0}"]
+      - ["ERROR", "Ошибка: {0}"]
+      - ["Exception", "Исключение: {0}"]
+      - ["Traceback", "Traceback найден"]
+      - ["No module named", "Модуль не найден: {0}"]
+      - ["Connection refused", "Подключение отклонено"]
+      - ["Timeout", "Таймаут: {0}"]
+
+  postgres:
+    name: "PostgreSQL"
+    patterns:
+      - ["FATAL", "Фатальная ошибка: {0}"]
+      - ["PANIC", "Паника БД: {0}"]
+      - ["ERROR", "Ошибка БД: {0}"]
+      - ["could not connect", "Не удаётся подключиться: {0}"]
+      - ["connection refused", "Подключение отклонено"]
+      - ["no pg_hba.conf entry", "Ошибка аутентификации"]
+      - ["database .* does not exist", "БД не существует"]
+
+  nginx:
+    name: "Nginx"
+    patterns:
+      - ["[emerg]", "Критическая ошибка: {0}"]
+      - ["[alert]", "Тревога: {0}"]
+      - ["[crit]", "Критично: {0}"]
+      - ["[error]", "Ошибка: {0}"]
+      - ["connect\\(\\) failed", "Ошибка подключения к бэкенду"]
+      - ["open\\(\\) .* failed", "Ошибка открытия файла: {0}"]
+      - ["no live upstreams", "Нет живых upstream серверов"]
+
+  celery:
+    name: "Celery"
+    patterns:
+      - ["ERROR", "Ошибка: {0}"]
+      - ["CRITICAL", "Критическая ошибка: {0}"]
+      - ["Exception", "Исключение: {0}"]
+      - ["Traceback", "Traceback найден"]
+      - ["Lost connection", "Потеряно соединение"]
+      - ["Timeout", "Таймаут: {0}"]
+
+  collabora:
+    name: "Collabora Online"
+    patterns:
+      - ["ERROR", "Ошибка: {0}"]
+      - ["CRITICAL", "Критическая ошибка: {0}"]
+      - ["Exception", "Исключение: {0}"]
+      - ["Traceback", "Traceback найден"]
+      - ["FATAL", "Фатальная ошибка: {0}"]
+      - ["WARNING", "Предупреждение: {0}"]
+      - ["Connection refused", "Подключение отклонено"]
+      - ["Timeout", "Таймаут: {0}"]

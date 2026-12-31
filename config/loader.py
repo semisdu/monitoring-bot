@@ -39,8 +39,61 @@ def load_config(force_reload: bool = False) -> Dict[str, Any]:
         )
 
     with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
-        config = yaml.safe_load(f)
-    
+        config = yaml.safe_load(f) or {}
+
+    base_dir = os.path.dirname(CONFIG_PATH)
+
+    # Подгружаем внешний справочник имён config/entities.yml (если есть)
+    entities_path = os.path.join(base_dir, 'entities.yml')
+    entities = {}
+    if os.path.exists(entities_path):
+        with open(entities_path, 'r', encoding='utf-8') as ef:
+            entities = yaml.safe_load(ef) or {}
+
+    # Подгружаем внешние паттерны логов config/log_patterns.yml (если есть)
+    patterns_path = os.path.join(base_dir, 'log_patterns.yml')
+    if os.path.exists(patterns_path):
+        with open(patterns_path, 'r', encoding='utf-8') as pf:
+            ext_patterns = yaml.safe_load(pf) or {}
+        if 'container_patterns' in ext_patterns:
+            clm = config.setdefault('container_log_monitoring', {})
+            if not clm.get('patterns'):
+                clm['patterns'] = ext_patterns['container_patterns']
+        if 'critical_patterns' in ext_patterns:
+            lm = config.setdefault('log_monitoring', {})
+            if not lm.get('critical_patterns'):
+                lm['critical_patterns'] = ext_patterns['critical_patterns']
+
+    # Обогащаем серверы, VM, бэкапы и сайты именами из entities.yml и наследуем имена сайтов от server_id
+    server_names_map = {}
+    for srv in config.get('servers', []):
+        sid = srv.get('id')
+        if not srv.get('name') and sid in entities:
+            srv['name'] = entities[sid]
+        if sid and srv.get('name'):
+            server_names_map[sid] = srv['name']
+
+    for vm in config.get('virtual_machines', []):
+        vid = vm.get('id')
+        if not vm.get('name') and vid in entities:
+            vm['name'] = entities[vid]
+
+    for job in config.get('backup_jobs', []):
+        jid = job.get('id')
+        if not job.get('name') and jid in entities:
+            job['name'] = entities[jid]
+
+    for site in config.get('sites', []):
+        if not site.get('name'):
+            s_url = site.get('url')
+            s_srv = site.get('server_id') or site.get('server')
+            if s_url and s_url in entities:
+                site['name'] = entities[s_url]
+            elif s_srv and s_srv in entities:
+                site['name'] = entities[s_srv]
+            elif s_srv and s_srv in server_names_map:
+                site['name'] = server_names_map[s_srv]
+
     _config_cache = config
     return config
 
