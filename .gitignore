@@ -21,3 +21,4 @@ database/.daily_report_sent
 
 # Virtual environment
 venv/
+*.bak*
