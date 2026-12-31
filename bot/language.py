@@ -345,7 +345,13 @@ get_user_language = language_manager.get_user_language
 set_user_language = language_manager.set_user_language
 
 
+_name_trans_cache: Dict[tuple, str] = {}
+_translations_table_ready: bool = False
+
 def _ensure_translations_table() -> None:
+    global _translations_table_ready
+    if _translations_table_ready:
+        return
     try:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         with sqlite3.connect(DB_PATH) as conn:
@@ -356,12 +362,12 @@ def _ensure_translations_table() -> None:
                 "translated_text TEXT NOT NULL, "
                 "PRIMARY KEY (source_text, target_lang))"
             )
+        _translations_table_ready = True
     except Exception as e:
         logger.error(f"Error creating name_translations table: {e}")
 
-
 def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> str:
-    """Return localized entity name from dict config or auto-translate with SQLite cache."""
+    """Return localized entity name from dict config or auto-translate with memory + SQLite cache."""
     raw_name = item_or_name.get("name", fallback) if isinstance(item_or_name, dict) else (item_or_name or fallback)
     if not raw_name:
         return fallback
@@ -375,6 +381,10 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
     if not text or text == "Unknown":
         return text
 
+    cache_key = (text, lang)
+    if cache_key in _name_trans_cache:
+        return _name_trans_cache[cache_key]
+
     _ensure_translations_table()
     try:
         with sqlite3.connect(DB_PATH) as conn:
@@ -383,6 +393,7 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
                 (text, lang)
             ).fetchone()
             if row and row[0]:
+                _name_trans_cache[cache_key] = row[0]
                 return row[0]
     except Exception as e:
         logger.debug(f"Translation cache read error: {e}")
@@ -391,12 +402,13 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
         from deep_translator import GoogleTranslator
         src_lang = "auto"
         low = text.lower()
-        if lang == "ru" and any(ch in low for ch in ("і", "ї", "є", "ґ")):
+        if lang == "ru" and any(ch in low for ch in ("\u0456", "\u0457", "\u0454", "\u0491")):
             src_lang = "uk"
-        elif lang == "uk" and any(ch in low for ch in ("ы", "э", "ъ", "ё")):
+        elif lang == "uk" and any(ch in low for ch in ("\u044b", "\u044d", "\u044a", "\u0451")):
             src_lang = "ru"
         translated = GoogleTranslator(source=src_lang, target=lang).translate(text)
         if translated:
+            _name_trans_cache[cache_key] = translated
             try:
                 with sqlite3.connect(DB_PATH) as conn:
                     conn.execute(
@@ -409,4 +421,5 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
     except Exception as e:
         logger.debug(f"Auto-translation skipped for {text}: {e}")
 
+    _name_trans_cache[cache_key] = text
     return text
