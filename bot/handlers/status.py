@@ -7,7 +7,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import get_back_button
 from config.loader import (
@@ -78,7 +78,8 @@ def format_server_status(
         status_data: Данные о статусе от check_server_status
     """
     # Используем имя из server_info, если есть, иначе из vm_info, иначе server_id
-    server_name = server_info.get('name') or (vm_info.get('name') if vm_info else None) or server_id
+    raw_srv = server_info.get('name') or (vm_info.get('name') if vm_info else None) or server_id
+    server_name = get_localized_name(raw_srv, user_id, server_id)
     
     # Статус сервера (онлайн/офлайн)
     if status_data.get('status') == 'online':

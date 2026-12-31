@@ -7,7 +7,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import get_back_button
 from config.loader import get_all_servers, get_sites, get_docker_server_ids
@@ -121,7 +121,7 @@ async def show_site_stats(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         if sites_results and len(sites_results) == len(sites):
             for site, result in zip(sites, sites_results):
                 url = site.get('url', 'Unknown')
-                name = site.get('name', url)
+                name = get_localized_name(site, user_id, url)
                 critical = site.get('critical', False)
 
                 text += f"*{name}*\n"

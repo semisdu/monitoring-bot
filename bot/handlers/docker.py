@@ -7,7 +7,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import color_button, get_back_button
 from config.loader import get_docker_server_ids, get_server_config
@@ -37,7 +37,7 @@ async def docker_menu_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     # Кнопки проверки для каждого сервера
     for server_id in docker_servers:
         server_config = get_server_config(server_id)
-        server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+        server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
         
         keyboard.append([
             color_button(
@@ -59,7 +59,7 @@ async def docker_menu_command(update: Update, context: ContextTypes.DEFAULT_TYPE
     # Кнопки перезапуска для каждого сервера
     for server_id in docker_servers:
         server_config = get_server_config(server_id)
-        server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+        server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
         
         keyboard.append([
             color_button(
@@ -105,7 +105,7 @@ async def docker_check_server(update: Update, context: ContextTypes.DEFAULT_TYPE
     user_id = get_user_id(update)
     
     server_config = get_server_config(server_id)
-    server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+    server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
 
     await send_or_edit_message(
         update,
@@ -159,7 +159,7 @@ async def docker_check_all(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     else:
         for server_id in docker_servers:
             server_config = get_server_config(server_id)
-            server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+            server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
             
             status = get_docker_status(server_id)
 
@@ -202,7 +202,7 @@ async def docker_restart_server(update: Update, context: ContextTypes.DEFAULT_TY
     user_id = get_user_id(update)
     
     server_config = get_server_config(server_id)
-    server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+    server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
     
     await send_or_edit_message(
         update,
@@ -245,7 +245,7 @@ async def docker_restart_all(update: Update, context: ContextTypes.DEFAULT_TYPE)
         servers_results = result.get("servers", {})
         for server_id, server_result in servers_results.items():
             server_config = get_server_config(server_id)
-            server_name = server_config.get('name', server_id.upper()) if server_config else server_id.upper()
+            server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
             
             if server_result.get("success"):
                 text += f"{server_name}: {get_text(user_id, 'common', 'success')}\n"

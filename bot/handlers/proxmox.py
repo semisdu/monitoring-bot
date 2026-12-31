@@ -7,7 +7,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import get_back_button
 from config.loader import get_pve_server_ids, get_pbs_server_ids, get_server_config, get_virtual_machines, get_backup_jobs
@@ -39,7 +39,7 @@ async def pve_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         for server_id in pve_servers:
             try:
                 server_config = get_server_config(server_id)
-                server_name = server_config.get('name', server_id) if server_config else server_id
+                server_name = get_localized_name(server_config, user_id, server_id) if server_config else server_id
                 
                 client = get_proxmox_client(server_id)
                 if client and client.check_connection():
@@ -85,7 +85,7 @@ async def pve_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
                     text += f"*{server_name}:* {get_text(user_id, 'pve', 'offline')}\n"
             except Exception as e:
                 logger.error(f"Ошибка проверки PVE {server_id}: {e}")
-                server_name = get_server_config(server_id).get('name', server_id) if get_server_config(server_id) else server_id
+                server_name = get_localized_name(get_server_config(server_id), user_id, server_id) if get_server_config(server_id) else server_id
                 text += f"*{server_name}:* {get_text(user_id, 'common', 'error')}\n"
 
             text += "\n"
@@ -125,7 +125,7 @@ async def pbs_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         for server_id in pbs_servers:
             try:
                 server_config = get_server_config(server_id)
-                server_name = server_config.get('name', server_id) if server_config else server_id
+                server_name = get_localized_name(server_config, user_id, server_id) if server_config else server_id
                 
                 server_jobs = [job for job in backup_jobs if job.get('server_id') == server_id]
                 
@@ -144,7 +144,7 @@ async def pbs_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
                             for job in server_jobs[:2]:
                                 retention = job.get('retention_days', 7)
                                 vms_count = len(job.get('vms', []))
-                                text += f"  • {job.get('name', 'Backup')}: {vms_count} VM, {retention} {get_text(user_id, 'pbs', 'storage')}\n"
+                                text += f"  • {get_localized_name(job, user_id, 'Backup')}: {vms_count} VM, {retention} {get_text(user_id, 'pbs', 'storage')}\n"
                             if len(server_jobs) > 2:
                                 text += f"  ... {get_text(user_id, 'common', 'and_more')} {len(server_jobs) - 2}\n"
                         
@@ -163,7 +163,7 @@ async def pbs_status_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
                     text += f"*{server_name}:* {get_text(user_id, 'pbs', 'offline')}\n"
             except Exception as e:
                 logger.error(f"Ошибка проверки PBS {server_id}: {e}")
-                server_name = get_server_config(server_id).get('name', server_id) if get_server_config(server_id) else server_id
+                server_name = get_localized_name(get_server_config(server_id), user_id, server_id) if get_server_config(server_id) else server_id
                 text += f"*{server_name}:* {get_text(user_id, 'common', 'error')}\n"
 
             text += "\n"

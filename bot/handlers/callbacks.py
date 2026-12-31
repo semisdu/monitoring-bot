@@ -17,7 +17,7 @@ from config.loader import (
     get_docker_server_ids,
     get_server_config
 )
-from bot.language import language_manager, get_text, LANGUAGE_NAMES
+from bot.language import language_manager, get_text, get_localized_name, LANGUAGE_NAMES
 from checks.servers import get_server_checker
 
 # Импортируем все команды
@@ -298,7 +298,7 @@ async def check_server_status(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     result = checker.check_remote_server(server_id)
 
-    text = f"*{server_config.get('name', server_id)}*\n\n"
+    text = f"*{get_localized_name(server_config, user_id, server_id)}*\n\n"
 
     if result.get('status') == 'online':
         text += f"{get_text(user_id, 'status', 'online')}\n\n"

@@ -7,7 +7,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import color_button, get_back_button
 from config.loader import get_sites, get_server_config, get_server_containers
@@ -97,7 +97,7 @@ async def site_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             if server_id:
                 server_config = get_server_config(server_id)
                 if server_config:
-                    server_name = server_config.get('name', server_id)
+                    server_name = get_localized_name(server_config, user_id, server_id)
                     text += f"  {get_text(user_id, 'pve', 'host')}: {server_name}\n"
                     
                     # Если есть проблемы с сервером/контейнерами - показываем предупреждение

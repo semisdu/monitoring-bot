@@ -343,3 +343,64 @@ language_manager: LanguageManager = LanguageManager()
 # Для обратной совместимости
 get_user_language = language_manager.get_user_language
 set_user_language = language_manager.set_user_language
+
+
+def _ensure_translations_table() -> None:
+    try:
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS name_translations ("
+                "source_text TEXT NOT NULL, "
+                "target_lang TEXT NOT NULL, "
+                "translated_text TEXT NOT NULL, "
+                "PRIMARY KEY (source_text, target_lang))"
+            )
+    except Exception as e:
+        logger.error(f"Error creating name_translations table: {e}")
+
+
+def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> str:
+    """Return localized entity name from dict config or auto-translate with SQLite cache."""
+    raw_name = item_or_name.get("name", fallback) if isinstance(item_or_name, dict) else (item_or_name or fallback)
+    if not raw_name:
+        return fallback
+
+    lang = get_user_language(user_id)
+
+    if isinstance(raw_name, dict):
+        return str(raw_name.get(lang) or raw_name.get("en") or raw_name.get("ru") or next(iter(raw_name.values()), fallback))
+
+    text = str(raw_name).strip()
+    if not text or text == "Unknown":
+        return text
+
+    _ensure_translations_table()
+    try:
+        with sqlite3.connect(DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT translated_text FROM name_translations WHERE source_text = ? AND target_lang = ?",
+                (text, lang)
+            ).fetchone()
+            if row and row[0]:
+                return row[0]
+    except Exception as e:
+        logger.debug(f"Translation cache read error: {e}")
+
+    try:
+        from deep_translator import GoogleTranslator
+        translated = GoogleTranslator(source="auto", target=lang).translate(text)
+        if translated:
+            try:
+                with sqlite3.connect(DB_PATH) as conn:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO name_translations (source_text, target_lang, translated_text) VALUES (?, ?, ?)",
+                        (text, lang, translated)
+                    )
+            except Exception as e:
+                logger.debug(f"Translation cache write error: {e}")
+            return translated
+    except Exception as e:
+        logger.debug(f"Auto-translation skipped for {text}: {e}")
+
+    return text
