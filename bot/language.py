@@ -20,9 +20,9 @@ DB_PATH: str = os.path.join(BASE_DIR, 'database', 'language.db')
 DEFAULT_LANGUAGE: str = 'ru'
 SUPPORTED_LANGUAGES: List[str] = ['ru', 'en', 'uk']
 LANGUAGE_NAMES: Dict[str, str] = {
-    'ru': 'Русский',
-    'en': 'English',
-    'uk': 'Українська'
+    'ru': '🇷🇺 Русский',
+    'en': '🇬🇧 English',
+    'uk': '🇺🇦 Українська'
 }
 
 # Кэш для загруженных языков

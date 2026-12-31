@@ -15,7 +15,7 @@ from config.loader import (
     get_docker_server_ids,
     get_server_config
 )
-from bot.language import language_manager, get_text, LANGUAGE_NAMES, LANGUAGE_NAMES
+from bot.language import language_manager, get_text, LANGUAGE_NAMES
 from checks.servers import get_server_checker
 
 # Импортируем все команды
