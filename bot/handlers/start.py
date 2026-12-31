@@ -57,7 +57,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             color_button(get_text(user_id, "menu", "language"), "language", "primary")
         ],
         [
-            color_button(get_text(user_id, "menu", "donate"), "donate", "primary")
+            color_button(get_text(user_id, "menu", "donate"), "donate", "primary"), color_button("Update Bot", "self_update", "warning")
         ]
     ]
     

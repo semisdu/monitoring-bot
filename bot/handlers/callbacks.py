@@ -7,6 +7,7 @@
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, filters
+from bot.handlers.deploy import update_bot_command
 
 from config.loader import (
     get_admin_chat_id,
@@ -152,6 +153,12 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     # ===== DONATE =====
     elif callback_data == "donate":
         from .donate import donate_command
+    elif callback_data == 'self_update':
+        from .deploy import update_bot_command
+        await update_bot_command(update, context)
+    elif callback_data == 'confirm_self_update':
+        from .deploy import execute_self_update
+        await execute_self_update(update, context)
         await donate_command(update, context)
 
     # ===== МОНИТОРИНГ =====
@@ -339,6 +346,7 @@ def register_handlers(application):
     application.add_handler(CommandHandler("pbs", pbs_status_command, filters=admin_filter))
     application.add_handler(CommandHandler("report", report_command, filters=admin_filter))
     application.add_handler(CommandHandler("trends", show_trends, filters=admin_filter))
+    application.add_handler(CommandHandler("update", update_bot_command, filters=admin_filter))
 
     application.add_handler(CallbackQueryHandler(callback_handler))
 
