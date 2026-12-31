@@ -3,7 +3,6 @@ config/config.yml
 *.db
 logs/
 # Config files
-config/settings.py
 config/settings.py.backup*
 .env
 .env.*
