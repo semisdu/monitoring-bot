@@ -1,0 +1,13 @@
+.git
+.gitignore
+.mypy_cache
+.pytest_cache
+__pycache__
+*.pyc
+*.pyo
+*.bak*
+venv
+logs/*
+database/*.db
+.env*
+config/config.yml

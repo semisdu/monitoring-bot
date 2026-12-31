@@ -1,0 +1,15 @@
+services:
+  monitoring-bot:
+    build: .
+    container_name: monitoring-bot
+    restart: unless-stopped
+    # host-сеть позволяет опрашивать локальные сервисы и внутреннюю сеть без лишнего NAT
+    network_mode: host
+    volumes:
+      # Конфигурация (только чтение)
+      - ./config/config.yml:/opt/monitoring-bot/config/config.yml:ro
+      # Персистентные данные (базы SQLite и логи сохраняются на хосте)
+      - ./database:/opt/monitoring-bot/database
+      - ./logs:/opt/monitoring-bot/logs
+      # SSH-ключ для доступа к мониторируемым серверам (только чтение)
+      - ~/.ssh/id_ed25519_monitoring:/opt/monitoring-bot/keys/id_ed25519_monitoring:ro
