@@ -8,11 +8,11 @@
 * **Планировщик:** `APScheduler` (>= 3.10.0)
 * **SSH:** `paramiko` (>= 3.4.0) с пулом соединений (`utils/ssh_pool.py`)
 * **БД:** SQLite (изолированные БД в `database/`)
-* **Конфигурация:** YAML (`config/config.yml`) + `.env`
+* **Конфигурация:** YAML (`config/config.yml`)
 
 ## Быстрый старт
 1. `python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt`
-2. `cp .env.example .env && cp config/config.yml.example config/config.yml`
+2. `cp config/config.yml.example config/config.yml`
 3. Проверка окружения: `./quick_test.sh`
 4. Запуск: `python run.py`
 
