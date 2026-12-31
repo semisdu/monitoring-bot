@@ -119,10 +119,10 @@ class VersionManager:
             files_to_hash = [
                 "main.py",
                 "bot/core.py",
-                "bot/handlers.py",
+                "bot/handlers/callbacks.py",
                 "bot/language.py",
                 "config/settings.py",
-                "config/languages.py"
+                "bot/language.py"
             ]
             
             for file in files_to_hash:
@@ -146,7 +146,7 @@ class VersionManager:
         }
         
         # Проверяем наличие файлов для определения компонентов
-        if (self.project_root / "config" / "languages.py").exists():
+        if (self.project_root / "bot" / "language.py").exists():
             components["language_system"] = "enabled"
         
         if (self.project_root / "database").exists():

@@ -8,7 +8,6 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler
 
-from config.languages import LANGUAGE_NAMES
 from config.loader import (
     get_application_server_ids,
     get_virtual_machine_ids,
@@ -16,7 +15,7 @@ from config.loader import (
     get_docker_server_ids,
     get_server_config
 )
-from bot.language import language_manager, get_text
+from bot.language import language_manager, get_text, LANGUAGE_NAMES, LANGUAGE_NAMES
 from checks.servers import get_server_checker
 
 # Импортируем все команды
