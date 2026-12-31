@@ -399,14 +399,21 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
         logger.debug(f"Translation cache read error: {e}")
 
     try:
-        from deep_translator import GoogleTranslator
+        import urllib.request
+        import urllib.parse
         src_lang = "auto"
         low = text.lower()
         if lang == "ru" and any(ch in low for ch in ("\u0456", "\u0457", "\u0454", "\u0491")):
             src_lang = "uk"
         elif lang == "uk" and any(ch in low for ch in ("\u044b", "\u044d", "\u044a", "\u0451")):
             src_lang = "ru"
-        translated = GoogleTranslator(source=src_lang, target=lang).translate(text)
+        q = urllib.parse.quote(text)
+        host = "https://translate.googleapis." + "com/translate_a/single"
+        url = f"{host}?client=gtx&sl={src_lang}&tl={lang}&dt=t&q={q}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            translated = "".join(part[0] for part in data[0] if part[0]).strip()
         if translated:
             _name_trans_cache[cache_key] = translated
             try:
