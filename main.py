@@ -17,6 +17,7 @@ from config.settings import setup_logging
 setup_logging(json_format=True)
 
 from bot.core import MonitoringBot
+from utils.ssh_pool import ssh_pool
 
 async def run_bot():
     """Запуск бота."""
@@ -32,6 +33,8 @@ def main():
     except Exception as e:
         logging.error(f"Критическая ошибка: {e}")
         sys.exit(1)
+    finally:
+        ssh_pool.close_all()
 
 if __name__ == "__main__":
     main()
