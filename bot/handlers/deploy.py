@@ -69,6 +69,15 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
             update,
             get_text(user_id, "docker", "update_started_text")
         )
+        try:
+            import json as _json, os as _os
+            _os.makedirs("database", exist_ok=True)
+            msg = update.callback_query.message if update.callback_query else update.message
+            if msg:
+                with open("database/update_state.json", "w", encoding="utf-8") as _f:
+                    _json.dump({"chat_id": msg.chat_id, "message_id": msg.message_id, "user_id": user_id}, _f)
+        except Exception as _e:
+            logger.debug(f"Failed to save update_state: {_e}")
 
         remote_script = (
             "cd /opt/monitoring-bot && "

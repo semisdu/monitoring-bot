@@ -263,6 +263,25 @@ class MonitoringBot:
 
         await self.application.initialize()
         await self.application.start()
+        try:
+            import json as _json, os as _os
+            state_file = "database/update_state.json"
+            if _os.path.exists(state_file):
+                with open(state_file, "r", encoding="utf-8") as _f:
+                    st = _json.load(_f)
+                _os.remove(state_file)
+                from bot.language import get_text
+                from bot.keyboards import get_back_button
+                uid = st.get("user_id", st.get("chat_id"))
+                await self.application.bot.edit_message_text(
+                    chat_id=st["chat_id"],
+                    message_id=st["message_id"],
+                    text=get_text(uid, "docker", "update_finished_text"),
+                    parse_mode="Markdown",
+                    reply_markup=get_back_button(get_text, uid, "docker")
+                )
+        except Exception as _e:
+            logger.debug(f"Post-update notification skipped: {_e}")
         await self.application.updater.start_polling(
             poll_interval=3,
             timeout=30,
