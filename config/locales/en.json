@@ -36,7 +36,7 @@
     "help_text": "📋 Bot commands help",
     "reports": "📊 Reports",
     "trends": "📈 Trends",
-    "donate": "🙏 Say thanks"
+    "donate": "🎄 Say Thanks"
   },
   "start": {
     "welcome": "👋 Hello, {name}!",
