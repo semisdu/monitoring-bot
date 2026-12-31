@@ -1,0 +1,12 @@
+# Пример справочника названий серверов, VM, бэкапов и сайтов
+# Скопируйте в config/entities.yml (файл в .gitignore и не попадает в Git)
+
+server-1:
+  ru: "Основной сервер"
+  uk: "Основний сервер"
+  en: "Main Server"
+
+"https://example.com":
+  ru: "Главный сайт"
+  uk: "Головний сайт"
+  en: "Main Website"

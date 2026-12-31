@@ -6,20 +6,28 @@ import subprocess
 from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from config.loader import get_admin_chat_id
+from config.loader import load_config, get_admin_chat_id, get_full_ssh_key_path
 from bot.language import get_text
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import color_button, get_back_button
 
 logger = logging.getLogger(__name__)
 
-SSH_BASE = [
-    "ssh",
-    "-o", "StrictHostKeyChecking=no",
-    "-o", "ConnectTimeout=10",
-    "-i", "/opt/monitoring-bot/keys/id_ed25519_monitoring",
-    "semis@192.168.110.68"
-]
+def _get_self_update_ssh() -> tuple[list[str], str]:
+    cfg = load_config().get("self_update", {})
+    host = cfg.get("host", "")
+    user = cfg.get("user", "")
+    project_dir = cfg.get("project_dir", "/opt/monitoring-bot")
+    key_name = cfg.get("ssh_key", "")
+    if not host or not user:
+        return [], project_dir
+    cmd = ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=10"]
+    if key_name:
+        key_path = get_full_ssh_key_path(key_name)
+        if key_path:
+            cmd.extend(["-i", key_path])
+    cmd.append(f"{user}@{host}")
+    return cmd, project_dir
 
 async def update_bot_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = get_user_id(update)
@@ -40,12 +48,21 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not admin_id or int(user_id) != int(admin_id):
         return
 
+    ssh_base, project_dir = _get_self_update_ssh()
+    if not ssh_base:
+        await send_or_edit_message(
+            update,
+            f"{get_text(user_id, 'common', 'error')}: `self_update` not configured in config.yml",
+            reply_markup=get_back_button(get_text, user_id, "docker")
+        )
+        return
+
     await send_or_edit_message(update, f"{get_text(user_id, 'common', 'loading')}...")
 
     try:
         proc = await asyncio.create_subprocess_exec(
-            *SSH_BASE,
-            "cd /opt/monitoring-bot && git fetch origin main && git rev-list --count HEAD..origin/main",
+            *ssh_base,
+            f"cd {project_dir} && git fetch origin main && git rev-list --count HEAD..origin/main",
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE
         )
@@ -83,13 +100,13 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
             logger.debug(f"Failed to save update_state: {e}")
 
         remote_script = (
-            "cd /opt/monitoring-bot && "
+            f"cd {project_dir} && "
             "git fetch origin main && "
             "git reset --hard origin/main && "
             "docker compose up -d --build"
         )
         subprocess.Popen([
-            *SSH_BASE,
+            *ssh_base,
             f"nohup bash -c '{remote_script}' >/tmp/bot_update.log 2>&1 &"
         ])
     except Exception as e:

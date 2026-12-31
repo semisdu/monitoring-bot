@@ -21,3 +21,12 @@ database/.daily_report_sent
 # Virtual environment
 venv/
 *.bak*
+
+# Personal data & local overrides
+config/entities.yml
+config/*.local.yml
+keys/
+*.key
+*.pem
+id_ed25519*
+database/update_state.json

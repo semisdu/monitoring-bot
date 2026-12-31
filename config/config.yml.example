@@ -193,3 +193,17 @@ notifications:
     enabled: true
     time: "08:00"                       # Время отправки отчёта
     chat_id: 123456789                  # Опционально (если не указан — админу)
+
+# ==================== САМООБНОВЛЕНИЕ ЧЕРЕЗ TELEGRAM ====================
+self_update:
+  host: "192.168.1.10"
+  user: "deploy"
+  project_dir: "/opt/monitoring-bot"
+  ssh_key: "id_ed25519"
+
+# ==================== РЕКВИЗИТЫ ДЛЯ ПОДДЕРЖКИ ====================
+donate:
+  paypal: ""
+  ton: ""
+  usdt_trc20: ""
+  btc: ""
