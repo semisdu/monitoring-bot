@@ -4,6 +4,7 @@ from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
 from config.loader import get_admin_chat_id
+from bot.language import get_text
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import color_button
 
@@ -16,17 +17,10 @@ async def update_bot_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not admin_id or int(user_id) != int(admin_id):
         return
 
-    text = (
-        "*Update Monitoring Bot*\n\n"
-        "Steps:\n"
-        "1. `git pull` from `main`\n"
-        "2. Rebuild Docker image\n"
-        "3. Restart container\n\n"
-        "Start update now?"
-    )
+    text = get_text(user_id, "docker", "update_confirm_text")
     keyboard = [
-        [color_button("Yes, update now", "confirm_self_update", "success")],
-        [color_button("Back", "menu", "primary")]
+        [color_button(get_text(user_id, "docker", "update_confirm_btn"), "confirm_self_update", "success")],
+        [color_button(get_text(user_id, "common", "back"), "docker", "primary")]
     ]
     await send_or_edit_message(update, text, reply_markup=InlineKeyboardMarkup(keyboard))
 
@@ -39,8 +33,7 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     await send_or_edit_message(
         update,
-        "*Starting update...*\n"
-        "Running `git pull` and rebuilding container. Bot will restart in 15-30 seconds."
+        get_text(user_id, "docker", "update_started_text")
     )
 
     cmd = [
@@ -55,4 +48,4 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
         subprocess.Popen(cmd)
     except Exception as e:
         logger.error(f"Update error: {e}")
-        await send_or_edit_message(update, f"Error: `{e}`")
+        await send_or_edit_message(update, f"{get_text(user_id, 'common', 'error')}: `{e}`")
