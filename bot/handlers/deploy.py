@@ -19,7 +19,6 @@ SSH_BASE = [
     "semis@192.168.110.68"
 ]
 
-
 async def update_bot_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = get_user_id(update)
     admin_id = get_admin_chat_id()
@@ -32,7 +31,6 @@ async def update_bot_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         [color_button(get_text(user_id, "common", "back"), "docker", "primary")]
     ]
     await send_or_edit_message(update, text, reply_markup=InlineKeyboardMarkup(keyboard))
-
 
 async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = get_user_id(update)
@@ -72,9 +70,16 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
             get_text(user_id, "docker", "update_started_text")
         )
 
+        remote_script = (
+            "cd /opt/monitoring-bot && "
+            "git fetch origin main && "
+            "git reset --hard origin/main && "
+            "sqlite3 database/language.db \x22DELETE FROM name_translations;\x22 2>/dev/null || true && "
+            "docker compose up -d --build"
+        )
         subprocess.Popen([
             *SSH_BASE,
-            "nohup bash -c 'cd /opt/monitoring-bot && git pull && docker compose up -d --build' >/tmp/bot_update.log 2>&1 &"
+            f"nohup bash -c '{remote_script}' >/tmp/bot_update.log 2>&1 &"
         ])
     except Exception as e:
         logger.error(f"Update error: {e}")
