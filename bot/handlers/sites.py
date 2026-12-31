@@ -78,7 +78,8 @@ async def site_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             # Проверяем здоровье сервера (контейнеры и т.д.)
             has_problems, problems_desc = await check_server_health(server_id) if server_id else (False, "")
 
-            text += f"{url}\n"
+            site_name = get_localized_name(site, user_id, url)
+            text += f"*{site_name}* ({url})\n" if site_name != url else f"{url}\n"
 
             # Статус сайта
             if result.get('status_code', 0) > 0:
