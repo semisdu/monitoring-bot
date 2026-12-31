@@ -108,7 +108,7 @@ async def site_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             text += "\n"
 
         total = len(sites)
-        text += f"{get_text(user_id, 'stats', 'total')}: {total} {get_text(user_id, 'sites', 'title').lower()}"
+        text += f"{get_text(user_id, 'stats', 'total')}: {total}"
 
         reply_markup = get_back_button(get_text, user_id, "menu")
         await send_or_edit_message(update, text, reply_markup=reply_markup)

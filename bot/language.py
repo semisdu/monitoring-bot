@@ -389,7 +389,13 @@ def get_localized_name(item_or_name: Any, user_id: int, fallback: str = "") -> s
 
     try:
         from deep_translator import GoogleTranslator
-        translated = GoogleTranslator(source="auto", target=lang).translate(text)
+        src_lang = "auto"
+        low = text.lower()
+        if lang == "ru" and any(ch in low for ch in ("і", "ї", "є", "ґ")):
+            src_lang = "uk"
+        elif lang == "uk" and any(ch in low for ch in ("ы", "э", "ъ", "ё")):
+            src_lang = "ru"
+        translated = GoogleTranslator(source=src_lang, target=lang).translate(text)
         if translated:
             try:
                 with sqlite3.connect(DB_PATH) as conn:
