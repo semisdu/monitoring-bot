@@ -1,4 +1,4 @@
-# Monitoring Bot (`@edupost_monitor_bot`)
+# Monitoring Bot
 
 Асинхронный Telegram-бот для комплексного мониторинга инфраструктуры, виртуализации и веб-сервисов.
 

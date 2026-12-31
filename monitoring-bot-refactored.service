@@ -4,11 +4,11 @@ After=network.target
 
 [Service]
 Type=simple
-User=semis
-WorkingDirectory=/home/semis/monitoring-bot/refactored
-Environment=PATH=/home/semis/monitoring-bot/refactored/venv/bin:/usr/local/bin:/usr/bin:/bin
-Environment=PYTHONPATH=/home/semis/monitoring-bot/refactored
-ExecStart=/home/semis/monitoring-bot/refactored/venv/bin/python /home/semis/monitoring-bot/refactored/run.py --log-file logs/bot.log
+User=monitoring
+WorkingDirectory=/opt/monitoring-bot
+Environment=PATH=/opt/monitoring-bot/venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONPATH=/opt/monitoring-bot
+ExecStart=/opt/monitoring-bot/venv/bin/python /opt/monitoring-bot/run.py --log-file logs/bot.log
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -16,7 +16,7 @@ StandardError=journal
 
 # Защита и безопасность
 ProtectSystem=full
-ReadWritePaths=/home/semis/monitoring-bot/refactored/logs /home/semis/monitoring-bot/refactored/database
+ReadWritePaths=/opt/monitoring-bot/logs /opt/monitoring-bot/database
 PrivateTmp=true
 NoNewPrivileges=true
 

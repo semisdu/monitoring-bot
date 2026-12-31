@@ -107,7 +107,7 @@ class ServerChecker:
         """
         host: str = server_config.get('host') or server_config.get('ip', '')
         port: int = server_config.get('port', 22)
-        username: str = server_config.get('user', 'semis')
+        username: str = server_config.get('user', 'admin')
         ssh_key_path: Optional[str] = server_config.get('ssh_key_path')
         
         logger.info(f"Подключаюсь к {server_name} ({host}) как {username}")

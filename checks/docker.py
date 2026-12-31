@@ -17,7 +17,7 @@ from utils.ssh import SSHClient
 logger = logging.getLogger(__name__)
 
 DEFAULT_SSH_PORT = 22
-DEFAULT_USER = "semis"
+DEFAULT_USER = "admin"
 
 
 class DockerMonitor:

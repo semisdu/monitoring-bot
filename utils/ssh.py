@@ -50,7 +50,7 @@ class SSHClient:
         params = {
             'hostname': host,
             'port': self.server_info.get('port', 22),
-            'username': self.server_info.get('user', 'semis'),
+            'username': self.server_info.get('user', 'admin'),
             'timeout': 10,
             'allow_agent': False,
             'look_for_keys': False
@@ -234,7 +234,7 @@ def get_ssh_client(server_id: str):
             return SSHClient(server_id)
         
         host = server_config.get('host') or server_config.get('ip')
-        user = server_config.get('user', 'semis')
+        user = server_config.get('user', 'admin')
         port = server_config.get('port', 22)
         key_name = server_config.get('ssh_key')
         

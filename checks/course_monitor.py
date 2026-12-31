@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class CourseMonitor:
     """Мониторинг Django приложения course"""
     
-    def __init__(self, server_id: str = "serv301"):
+    def __init__(self, server_id: str = "app-server-1"):
         self.server_id = server_id
         self.docker = DockerMonitor(server_id)
         self.app_container = "course_app"
