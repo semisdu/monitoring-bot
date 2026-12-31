@@ -1,5 +1,7 @@
 import asyncio
+import json
 import logging
+import os
 import subprocess
 from telegram import Update, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -38,6 +40,8 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not admin_id or int(user_id) != int(admin_id):
         return
 
+    await send_or_edit_message(update, f"{get_text(user_id, 'common', 'loading')}...")
+
     try:
         proc = await asyncio.create_subprocess_exec(
             *SSH_BASE,
@@ -70,20 +74,18 @@ async def execute_self_update(update: Update, context: ContextTypes.DEFAULT_TYPE
             get_text(user_id, "docker", "update_started_text")
         )
         try:
-            import json as _json, os as _os
-            _os.makedirs("database", exist_ok=True)
+            os.makedirs("database", exist_ok=True)
             msg = update.callback_query.message if update.callback_query else update.message
             if msg:
-                with open("database/update_state.json", "w", encoding="utf-8") as _f:
-                    _json.dump({"chat_id": msg.chat_id, "message_id": msg.message_id, "user_id": user_id}, _f)
-        except Exception as _e:
-            logger.debug(f"Failed to save update_state: {_e}")
+                with open("database/update_state.json", "w", encoding="utf-8") as f:
+                    json.dump({"chat_id": msg.chat_id, "message_id": msg.message_id, "user_id": user_id}, f)
+        except Exception as e:
+            logger.debug(f"Failed to save update_state: {e}")
 
         remote_script = (
             "cd /opt/monitoring-bot && "
             "git fetch origin main && "
             "git reset --hard origin/main && "
-            "sqlite3 database/language.db \x22DELETE FROM name_translations;\x22 2>/dev/null || true && "
             "docker compose up -d --build"
         )
         subprocess.Popen([

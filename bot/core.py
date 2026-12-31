@@ -268,6 +268,7 @@ class MonitoringBot:
             state_file = "database/update_state.json"
             if _os.path.exists(state_file):
                 with open(state_file, "r", encoding="utf-8") as _f:
+                    import sqlite3; sqlite3.connect("database/language.db").execute("DELETE FROM name_translations")
                     st = _json.load(_f)
                 _os.remove(state_file)
                 from bot.language import get_text

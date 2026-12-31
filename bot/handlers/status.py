@@ -3,6 +3,7 @@
 Обработчик команды /status
 """
 
+import asyncio
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -57,7 +58,7 @@ async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def check_server_status(server_id: str) -> dict:
     """Проверить статус сервера"""
     checker = get_server_checker()
-    return checker.check_remote_server(server_id)
+    return await asyncio.to_thread(checker.check_remote_server, server_id)
 
 
 def format_server_status(

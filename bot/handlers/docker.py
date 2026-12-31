@@ -3,6 +3,7 @@
 Универсальные обработчики команд Docker
 """
 
+import asyncio
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -112,7 +113,7 @@ async def docker_check_server(update: Update, context: ContextTypes.DEFAULT_TYPE
         f"{get_text(user_id, 'docker', 'checking')} {server_name}..."
     )
 
-    status = get_docker_status(server_id)
+    status = await asyncio.to_thread(get_docker_status, server_id)
 
     text = f"*{get_text(user_id, 'docker', 'server_status')} {server_name}:*\n\n"
 
@@ -161,7 +162,7 @@ async def docker_check_all(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             server_config = get_server_config(server_id)
             server_name = get_localized_name(server_config, user_id, server_id.upper()) if server_config else server_id.upper()
             
-            status = get_docker_status(server_id)
+            status = await asyncio.to_thread(get_docker_status, server_id)
 
             text += f"*{server_name}:*\n"
 
@@ -209,7 +210,7 @@ async def docker_restart_server(update: Update, context: ContextTypes.DEFAULT_TY
         f"{get_text(user_id, 'docker', 'restarting')} {server_name}..."
     )
 
-    result = restart_docker_container(server_id)
+    result = await asyncio.to_thread(restart_docker_container, server_id)
 
     text = f"*{get_text(user_id, 'docker', 'restart_result')} {server_name}:*\n\n"
 
@@ -235,7 +236,7 @@ async def docker_restart_all(update: Update, context: ContextTypes.DEFAULT_TYPE)
         get_text(user_id, 'docker', 'restarting_all')
     )
 
-    result = restart_all_servers_containers()
+    result = await asyncio.to_thread(restart_all_servers_containers)
 
     text = f"*{get_text(user_id, 'docker', 'restart_all_result')}:*\n\n"
 
