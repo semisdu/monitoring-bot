@@ -78,6 +78,15 @@ async def docker_menu_command(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
     ])
 
+    # Кнопка обновления самого бота
+    keyboard.append([
+        color_button(
+            get_text(user_id, 'docker', 'update_bot'),
+            "self_update",
+            "success"
+        )
+    ])
+
     # Кнопка назад
     keyboard.append([
         color_button(

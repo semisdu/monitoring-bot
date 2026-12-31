@@ -74,7 +74,8 @@
     "containers": "📦 Containers",
     "no_containers": "❌ No containers",
     "critical": "🔥 Critical",
-    "warning": "⚠ Warning"
+    "warning": "⚠ Warning",
+    "update_bot": "🔄 Update bot"
   },
   "sites": {
     "title": "🌐 Website Check",
