@@ -9,7 +9,7 @@ from typing import Dict, Any, List, Optional
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 
-from bot.language import get_text
+from bot.language import get_text, get_localized_name
 from bot.handlers.common import get_user_id, send_or_edit_message
 from bot.keyboards import color_button, get_back_button
 from database.monitoring_db import get_db
@@ -104,7 +104,8 @@ async def alerts_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
                 else:
                     prefix = f"{get_text(user_id, 'common', 'info')}"
                 
-                display_text = message if message else title
+                raw_alert = message if message else title
+                display_text = get_localized_name(raw_alert, user_id, raw_alert)
                 text += f"{prefix} #{alert_id} {display_text}\n"
                 text += f"  {get_text(user_id, 'alerts', 'created_at')}: {time_str}\n\n"
             

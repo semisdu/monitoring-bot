@@ -153,13 +153,13 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     # ===== DONATE =====
     elif callback_data == "donate":
         from .donate import donate_command
-    elif callback_data == 'self_update':
+        await donate_command(update, context)
+    elif callback_data == "self_update":
         from .deploy import update_bot_command
         await update_bot_command(update, context)
-    elif callback_data == 'confirm_self_update':
+    elif callback_data == "confirm_self_update":
         from .deploy import execute_self_update
         await execute_self_update(update, context)
-        await donate_command(update, context)
 
     # ===== МОНИТОРИНГ =====
     elif callback_data == "monitor_status":

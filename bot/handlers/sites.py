@@ -3,6 +3,7 @@
 Обработчик команды /sites
 """
 
+import asyncio
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -28,7 +29,7 @@ async def check_server_health(server_id: str) -> tuple:
         return False, ""
     
     # Проверяем Docker контейнеры на сервере
-    docker_status = get_docker_status(server_id)
+    docker_status = await asyncio.to_thread(get_docker_status, server_id)
     
     if docker_status.get('status') != 'success':
         return True, f"Docker error: {docker_status.get('error', 'Unknown')}"
@@ -103,7 +104,8 @@ async def site_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                     
                     # Если есть проблемы с сервером/контейнерами - показываем предупреждение
                     if has_problems:
-                        text += f"  {get_text(user_id, 'common', 'warning')}: {problems_desc}\n"
+                        loc_prob = get_localized_name(problems_desc, user_id, problems_desc)
+                        text += f"  {get_text(user_id, 'common', 'warning')}: {loc_prob}\n"
 
             text += "\n"
 
