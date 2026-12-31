@@ -6,9 +6,10 @@
 
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler
+from telegram.ext import ContextTypes, CommandHandler, CallbackQueryHandler, filters
 
 from config.loader import (
+    get_admin_chat_id,
     get_application_server_ids,
     get_virtual_machine_ids,
     get_all_servers,
@@ -58,6 +59,11 @@ logger = logging.getLogger(__name__)
 
 
 async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    admin_id = get_admin_chat_id()
+    if admin_id and update.effective_user and int(update.effective_user.id) != int(admin_id):
+        if update.callback_query:
+            await update.callback_query.answer("⛔ Доступ запрещён", show_alert=True)
+        return
     """
     Универсальный обработчик всех callback запросов.
     """
@@ -313,21 +319,26 @@ def register_handlers(application):
     """Регистрация всех обработчиков команд и callback'ов."""
     logger.info("Регистрация обработчиков команд...")
 
-    application.add_handler(CommandHandler("start", start_command))
-    application.add_handler(CommandHandler("help", help_command))
-    application.add_handler(CommandHandler("status", status_command))
-    application.add_handler(CommandHandler("sites", site_command))
-    application.add_handler(CommandHandler("docker", docker_menu_command))
-    application.add_handler(CommandHandler("alerts", alerts_command))
-    application.add_handler(CommandHandler("stats", stats_command))
-    application.add_handler(CommandHandler("logs", logs_command))
-    application.add_handler(CommandHandler("version", version_command))
-    application.add_handler(CommandHandler("monitor", monitor_status_command))
-    application.add_handler(CommandHandler("cleanup", cleanup_command))
-    application.add_handler(CommandHandler("pve", pve_status_command))
-    application.add_handler(CommandHandler("pbs", pbs_status_command))
-    application.add_handler(CommandHandler("report", report_command))
-    application.add_handler(CommandHandler("trends", show_trends))
+    admin_id = get_admin_chat_id()
+    admin_filter = filters.User(user_id=int(admin_id)) if admin_id else filters.ALL
+    if not admin_id:
+        logger.warning("admin_chat_id не задан! Команды бота доступны всем пользователям.")
+
+    application.add_handler(CommandHandler("start", start_command, filters=admin_filter))
+    application.add_handler(CommandHandler("help", help_command, filters=admin_filter))
+    application.add_handler(CommandHandler("status", status_command, filters=admin_filter))
+    application.add_handler(CommandHandler("sites", site_command, filters=admin_filter))
+    application.add_handler(CommandHandler("docker", docker_menu_command, filters=admin_filter))
+    application.add_handler(CommandHandler("alerts", alerts_command, filters=admin_filter))
+    application.add_handler(CommandHandler("stats", stats_command, filters=admin_filter))
+    application.add_handler(CommandHandler("logs", logs_command, filters=admin_filter))
+    application.add_handler(CommandHandler("version", version_command, filters=admin_filter))
+    application.add_handler(CommandHandler("monitor", monitor_status_command, filters=admin_filter))
+    application.add_handler(CommandHandler("cleanup", cleanup_command, filters=admin_filter))
+    application.add_handler(CommandHandler("pve", pve_status_command, filters=admin_filter))
+    application.add_handler(CommandHandler("pbs", pbs_status_command, filters=admin_filter))
+    application.add_handler(CommandHandler("report", report_command, filters=admin_filter))
+    application.add_handler(CommandHandler("trends", show_trends, filters=admin_filter))
 
     application.add_handler(CallbackQueryHandler(callback_handler))
 
